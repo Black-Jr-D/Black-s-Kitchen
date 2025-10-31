@@ -1,6 +1,4 @@
-// ===============================
-// 🛒 CART FUNCTIONALITY
-// ===============================
+
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 const cartCount = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
@@ -51,9 +49,6 @@ function saveCart() {
 }
 
 
-// ===============================
-// 🔍 SEARCH FUNCTIONALITY
-// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const searchInput = document.getElementById("siteSearch");
   const searchBtn = document.getElementById("searchBtn");
@@ -72,16 +67,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// ===============================
-// 🍱 CATEGORY & VIEW MORE FUNCTIONALITY (with Local Storage)
-// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const viewMoreBtn = document.getElementById("viewMoreBtn");
   const moreItems = document.querySelectorAll(".more-item");
   const categoryItems = document.querySelectorAll(".category-item");
   const productCards = document.querySelectorAll(".product-card");
 
-  // Restore state from localStorage
+ 
   const isExpanded = localStorage.getItem("viewMoreExpanded") === "true";
   if (isExpanded) {
     moreItems.forEach(item => item.classList.remove("d-none"));
@@ -115,7 +107,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const selectedCategory = category.getAttribute("data-category");
 
-      // Always show all items when filtering
+    
       moreItems.forEach(item => item.classList.remove("d-none"));
       if (viewMoreBtn) {
         viewMoreBtn.textContent = "Show Less";
@@ -136,9 +128,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// ===============================
-// 👤 LOGIN & SIGNUP FUNCTIONALITY
-// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const loginNavItem = document.getElementById("loginNavItem");
   const signupNavItem = document.getElementById("signupNavItem");
@@ -204,9 +193,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 
-// ===============================
-// 💳 CHECKOUT FUNCTIONALITY
-// ===============================
 const checkoutBtn = document.querySelector(".btn-success");
 const cartModal = document.getElementById("cartModal");
 
@@ -232,9 +218,6 @@ checkoutBtn?.addEventListener("click", () => {
 });
 
 
-// ===============================
-// 📜 FOOTER FUNCTIONALITY
-// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const footerYear = document.getElementById("footer-year");
   const footerLinks = document.querySelectorAll(".footer-link");
