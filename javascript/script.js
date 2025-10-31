@@ -1,4 +1,6 @@
-// CART FUNCTIONALITY
+// ===============================
+// 🛒 CART FUNCTIONALITY
+// ===============================
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 const cartCount = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
@@ -8,19 +10,14 @@ const clearCartBtn = document.getElementById("clear-cart");
 updateCart();
 
 // Add to cart
-document.querySelectorAll(".add-to-cart").forEach((button) => {
+document.querySelectorAll(".add-to-cart").forEach(button => {
   button.addEventListener("click", function () {
     const productCard = this.closest(".product-card");
     const name = productCard.querySelector(".card-title").innerText;
-    const price = parseInt(
-      productCard.querySelector("[data-price]").getAttribute("data-price")
-    );
+    const price = parseInt(productCard.querySelector("[data-price]").getAttribute("data-price"));
 
     cart.push({ name, price });
-
-    // Save to localStorage
     saveCart();
-
     updateCart();
   });
 });
@@ -30,15 +27,10 @@ function updateCart() {
   cartItems.innerHTML = "";
   let total = 0;
 
-  cart.forEach((item) => {
+  cart.forEach(item => {
     total += item.price;
     const li = document.createElement("li");
-    li.classList.add(
-      "list-group-item",
-      "d-flex",
-      "justify-content-between",
-      "align-items-center"
-    );
+    li.classList.add("list-group-item", "d-flex", "justify-content-between", "align-items-center");
     li.innerHTML = `${item.name} <span class="text-success">₦${item.price.toLocaleString()}</span>`;
     cartItems.appendChild(li);
   });
@@ -47,104 +39,106 @@ function updateCart() {
   cartTotal.innerText = `₦${total.toLocaleString()}`;
 }
 
-// Clear cart button
-clearCartBtn.addEventListener("click", () => {
+// Clear cart
+clearCartBtn?.addEventListener("click", () => {
   cart = [];
   saveCart();
   updateCart();
 });
 
-// Save cart to localStorage
 function saveCart() {
   localStorage.setItem("cart", JSON.stringify(cart));
 }
-// VIEW MORE/LESS FUNCTIONALITY
-
-document.addEventListener("DOMContentLoaded", function () {
-  const viewMoreBtn = document.getElementById("viewMoreBtn");
-  const moreDeals = document.getElementById("moreDeals");
 
 
-  const isExpanded = localStorage.getItem("viewMoreExpanded") === "true";
-
-  if (isExpanded) {
-    showMoreDeals(false); 
-  } else {
-    hideMoreDeals(false);
-  }
-
-  viewMoreBtn.addEventListener("click", function () {
-    if (moreDeals.classList.contains("d-none")) {
-      showMoreDeals(true);
-    } else {
-      hideMoreDeals(true);
-    }
-  });
-
-  function showMoreDeals(scroll = true) {
-    moreDeals.classList.remove("d-none");
-    viewMoreBtn.textContent = "Show Less";
-    localStorage.setItem("viewMoreExpanded", "true");
-
-    if (scroll) {
-      moreDeals.scrollIntoView({ behavior: "smooth" });
-    }
-  }
-
-  function hideMoreDeals(scroll = true) {
-    moreDeals.classList.add("d-none");
-    viewMoreBtn.textContent = "View More";
-    localStorage.setItem("viewMoreExpanded", "false");
-
-    if (scroll) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }
-});
+// ===============================
+// 🔍 SEARCH FUNCTIONALITY
+// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const searchInput = document.getElementById("siteSearch");
   const searchBtn = document.getElementById("searchBtn");
-
   const searchableItems = document.querySelectorAll(".card, section, .category-item, .product-card");
 
   function performSearch() {
     const query = searchInput.value.toLowerCase().trim();
-
     searchableItems.forEach(item => {
       const text = item.textContent.toLowerCase();
-
-      if (text.includes(query) || query === "") {
-        item.style.display = ""; // show
-      } else {
-        item.style.display = "none"; // hide
-      }
+      item.style.display = text.includes(query) || query === "" ? "" : "none";
     });
   }
 
   searchInput.addEventListener("input", performSearch);
   searchBtn.addEventListener("click", performSearch);
 });
+
+
+// ===============================
+// 🍱 CATEGORY & VIEW MORE FUNCTIONALITY (with Local Storage)
+// ===============================
 document.addEventListener("DOMContentLoaded", function () {
+  const viewMoreBtn = document.getElementById("viewMoreBtn");
+  const moreItems = document.querySelectorAll(".more-item");
   const categoryItems = document.querySelectorAll(".category-item");
-  const cards = document.querySelectorAll("[data-category]");
+  const productCards = document.querySelectorAll(".product-card");
 
-  categoryItems.forEach(item => {
-    item.addEventListener("click", () => {
+  // Restore state from localStorage
+  const isExpanded = localStorage.getItem("viewMoreExpanded") === "true";
+  if (isExpanded) {
+    moreItems.forEach(item => item.classList.remove("d-none"));
+    if (viewMoreBtn) viewMoreBtn.textContent = "Show Less";
+  } else {
+    moreItems.forEach(item => item.classList.add("d-none"));
+    if (viewMoreBtn) viewMoreBtn.textContent = "View More";
+  }
+
+  // View More button click
+  viewMoreBtn?.addEventListener("click", () => {
+    const isHidden = [...moreItems].some(item => item.classList.contains("d-none"));
+    if (isHidden) {
+      moreItems.forEach(item => item.classList.remove("d-none"));
+      viewMoreBtn.textContent = "Show Less";
+      localStorage.setItem("viewMoreExpanded", "true");
+    } else {
+      moreItems.forEach(item => item.classList.add("d-none"));
+      viewMoreBtn.textContent = "View More";
+      localStorage.setItem("viewMoreExpanded", "false");
       categoryItems.forEach(i => i.classList.remove("active"));
-      item.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
 
-      const category = item.getAttribute("data-category");
+  // Category filter
+  categoryItems.forEach(category => {
+    category.addEventListener("click", () => {
+      categoryItems.forEach(i => i.classList.remove("active"));
+      category.classList.add("active");
 
-      cards.forEach(card => {
-        if (category === "all" || card.getAttribute("data-category") === category) {
-          card.style.display = "block";
+      const selectedCategory = category.getAttribute("data-category");
+
+      // Always show all items when filtering
+      moreItems.forEach(item => item.classList.remove("d-none"));
+      if (viewMoreBtn) {
+        viewMoreBtn.textContent = "Show Less";
+        localStorage.setItem("viewMoreExpanded", "true");
+      }
+
+      productCards.forEach(card => {
+        const cardCategory = card.getAttribute("data-category");
+        const col = card.closest(".col-6, .col-md-3, .col-sm-6");
+        if (selectedCategory === "all" || cardCategory === selectedCategory) {
+          col.classList.remove("d-none");
         } else {
-          card.style.display = "none";
+          col.classList.add("d-none");
         }
       });
     });
   });
 });
+
+
+// ===============================
+// 👤 LOGIN & SIGNUP FUNCTIONALITY
+// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const loginNavItem = document.getElementById("loginNavItem");
   const signupNavItem = document.getElementById("signupNavItem");
@@ -152,15 +146,13 @@ document.addEventListener("DOMContentLoaded", function () {
   const navbarUsername = document.getElementById("navbarUsername");
   const logoutBtn = document.getElementById("logoutBtn");
 
-  // Check if user is logged in
   const savedUser = JSON.parse(localStorage.getItem("loggedInUser"));
   if (savedUser) showLoggedIn(savedUser.username);
 
-  // SIGNUP
+  // Signup
   const signupForm = document.getElementById("signupForm");
-  signupForm?.addEventListener("submit", (e) => {
+  signupForm?.addEventListener("submit", e => {
     e.preventDefault();
-
     const username = document.getElementById("signupUsername").value.trim();
     const email = document.getElementById("signupEmail").value.trim();
     const password = document.getElementById("signupPassword").value.trim();
@@ -170,16 +162,14 @@ document.addEventListener("DOMContentLoaded", function () {
       localStorage.setItem("registeredUser", JSON.stringify(user));
       localStorage.setItem("loggedInUser", JSON.stringify(user));
       showLoggedIn(username);
-
       bootstrap.Modal.getInstance(document.getElementById("signupModal")).hide();
     }
   });
 
-  // LOGIN
+  // Login
   const loginForm = document.getElementById("loginForm");
-  loginForm?.addEventListener("submit", (e) => {
+  loginForm?.addEventListener("submit", e => {
     e.preventDefault();
-
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value.trim();
     const registered = JSON.parse(localStorage.getItem("registeredUser"));
@@ -193,13 +183,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
-  // LOGOUT
+  // Logout
   logoutBtn?.addEventListener("click", () => {
     localStorage.removeItem("loggedInUser");
     showLoggedOut();
   });
 
-  // Functions
   function showLoggedIn(username) {
     loginNavItem.classList.add("d-none");
     signupNavItem.classList.add("d-none");
@@ -214,63 +203,56 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 });
 
-// Get checkout button
-const checkoutBtn = document.querySelector('.btn-success');
-const cartModal = document.getElementById('cartModal');
 
-// Function to handle checkout
-checkoutBtn.addEventListener('click', () => {
-  const cartItems = JSON.parse(localStorage.getItem('cart')) || [];
+// ===============================
+// 💳 CHECKOUT FUNCTIONALITY
+// ===============================
+const checkoutBtn = document.querySelector(".btn-success");
+const cartModal = document.getElementById("cartModal");
+
+checkoutBtn?.addEventListener("click", () => {
+  const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
 
   if (cartItems.length === 0) {
-    alert('🛒 Your cart is empty. Please add items before checking out.');
+    alert("🛒 Your cart is empty. Please add items before checking out.");
     return;
   }
 
-  // Calculate total
   const total = cartItems.reduce((sum, item) => sum + item.price, 0);
-
-  // Simulate placing order
   alert(`✅ Order placed successfully!\n\nTotal Amount: ₦${total.toLocaleString()}\nThank you for choosing Black's Kitchen 🍲`);
 
-  // Save last order to localStorage
-  localStorage.setItem('lastOrder', JSON.stringify(cartItems));
+  localStorage.setItem("lastOrder", JSON.stringify(cartItems));
+  localStorage.removeItem("cart");
+  document.getElementById("cart-items").innerHTML = "";
+  document.getElementById("cart-total").textContent = "₦0";
+  document.getElementById("cart-count").textContent = "0";
 
-  // Clear the cart
-  localStorage.removeItem('cart');
-  document.getElementById('cart-items').innerHTML = '';
-  document.getElementById('cart-total').textContent = '₦0';
-  document.getElementById('cart-count').textContent = '0';
-
-  // Close modal after short delay
   const modal = bootstrap.Modal.getInstance(cartModal);
   setTimeout(() => modal.hide(), 800);
 });
 
+
+// ===============================
+// 📜 FOOTER FUNCTIONALITY
+// ===============================
 document.addEventListener("DOMContentLoaded", function () {
   const footerYear = document.getElementById("footer-year");
   const footerLinks = document.querySelectorAll(".footer-link");
   const footerContent = document.getElementById("footer-content");
 
-  // Automatically update year
   footerYear.textContent = new Date().getFullYear();
 
-  // Write-ups for each section
   const footerTexts = {
-    about: "At Black's Kitchen, we believe in bringing you the finest meals made from fresh ingredients, crafted with love and tradition. every meal is cooked with love and care to satisfy customer's cravings",
+    about: "At Black's Kitchen, we believe in bringing you the finest meals made from fresh ingredients, crafted with love and tradition.",
     menu: "Our menu features a blend of local and continental dishes prepared to perfection — explore, taste, and enjoy every bite!",
-    contact: "Got questions or feedback? Reach us via email at chidozieclement435@gmail.com/091333370090 or visit our prot Harcourt branch anytime for enquiries and ready meals."
+    contact: "Got questions or feedback? Reach us via email at chidozieclement435@gmail.com or call 091333370090. Visit our Port Harcourt branch anytime for inquiries and ready meals."
   };
 
-  // When a footer link is clicked
   footerLinks.forEach(link => {
     link.addEventListener("click", e => {
       e.preventDefault();
-
       const section = link.getAttribute("data-section");
       footerContent.textContent = footerTexts[section];
-
-      // Optional: smooth animation
       footerContent.classList.add("fade-in");
       setTimeout(() => footerContent.classList.remove("fade-in"), 500);
     });

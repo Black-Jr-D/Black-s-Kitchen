@@ -46,8 +46,56 @@
 .sidebar {
   background-color: #fff;
   border-radius: 10px;
-  padding: 20px;
+  padding: 15px;
 }
+
+.category-item {
+  cursor: pointer;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  transition: background-color 0.3s;
+}
+
+.category-item:hover {
+  background-color: rgba(255, 193, 7, 0.2);
+}
+
+.category-item.active {
+  background-color: #ffc107;
+  color: #000;
+  font-weight: 600;
+}
+
+#product-list .ro {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.product-card {
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: #fff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.product-card img {
+  height: 160px;
+  object-fit: cover;
+  border-bottom: 2px solid #f1f1f1;
+}
+
+.product-card .card-body {
+  padding: 10px;
+}
+
 
 .category-item {
   padding: 10px 15px;
@@ -59,16 +107,6 @@
   transition: all 0.3s ease;
   cursor: pointer;
   user-select: none;
-}
-
-.category-item:hover {
-  background-color: #ffc107;
-  color: #000;
-}
-
-.category-item.active {
-  background-color: #000;
-  color: #fff;
 }
 
      .about-section {
@@ -95,16 +133,7 @@
       object-fit: cover;
         height: 300px;
     }
-    .product-card {
-      background: white;
-      border: none;
-      border-radius: 10px;
-      transition: all 0.3s;
-    }
-    .product-card:hover {
-      transform: scale(1.05);
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
+    
     footer {
       background: #2d2d2d;
       color: white;
